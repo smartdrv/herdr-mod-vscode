@@ -71,11 +71,11 @@ Keys that must work while a terminal has the focus live in Herdr's `~/.config/he
 }
 ```
 
-`ctrl-@` is the same key as Ctrl+` on a Russian keyboard layout. Once you edit `keys.json`, Herdr no longer updates that file by itself.
+`ctrl-@` is the same key as <kbd>Ctrl</kbd>+<kbd>`</kbd> on a Russian keyboard layout. Once you edit `keys.json`, Herdr no longer updates that file by itself.
 
 | Key | Action |
 |---|---|
-| Ctrl+` | Show or hide the editor |
+| <kbd>Ctrl</kbd>+<kbd>`</kbd> | Show or hide the editor |
 | Ctrl+Shift+S | Terminal and editor side by side |
 | Ctrl+Shift+A | Go to the next agent that waits for you |
 | Ctrl+Shift+M | Write a remark to the agent |
