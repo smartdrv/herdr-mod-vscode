@@ -1,0 +1,29 @@
+{
+  "place": "none",
+  "title": "VSCode",
+  "link_handlers": [
+    {
+      "kind": "file",
+      "pattern": "."
+    }
+  ],
+  "palette": [
+    { "title": "VSCode: Explorer", "command": "vscode.explorer", "words": "files explorer проводник файлы" },
+    { "title": "VSCode: Search", "command": "vscode.search", "words": "find search поиск" },
+    { "title": "VSCode: Source Control", "command": "vscode.scm", "words": "git changes source control коммит" },
+    { "title": "VSCode: Terminal ⇄ Editor", "command": "vscode.terminal", "words": "toggle terminal editor терминал редактор" },
+    { "title": "VSCode: Terminal and Editor Side by Side", "command": "vscode.beside", "words": "split beside рядом терминал редактор" },
+    { "title": "VSCode: Remark to Agent…", "command": "vscode.remark", "words": "comment review замечание комментарий агенту строки" },
+    { "title": "VSCode: Next Waiting Agent", "command": "vscode.attention", "words": "attention needs you blocked done кто ждёт следующий агент" },
+    { "title": "VSCode: Go to File…", "command": "vscode.quickopen", "words": "quick open file ctrl+p открыть файл" },
+    { "title": "Git: Checkout to…", "command": "vscode.checkout", "words": "branch switch checkout ветка переключить" },
+    { "title": "Git: Create Branch…", "command": "vscode.branch", "words": "branch new создать ветку" },
+    { "title": "Git: Pull", "command": "vscode.pull", "words": "pull git" },
+    { "title": "Git: Push", "command": "vscode.push", "words": "push git" },
+    { "title": "Git: Sync", "command": "vscode.sync", "words": "sync pull push синхронизация" },
+    { "title": "Git: Fetch", "command": "vscode.fetch", "words": "fetch git" },
+    { "title": "Git: Stash", "command": "vscode.stash", "words": "stash git" },
+    { "title": "Git: Pop Latest Stash", "command": "vscode.stashpop", "words": "stash pop git" },
+    { "title": "Git: Commit", "command": "vscode.commit", "words": "commit git коммит" }
+  ]
+}

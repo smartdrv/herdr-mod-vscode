@@ -1,0 +1,299 @@
+{
+  "id": "root",
+  "title": "VSCode",
+  "preview": "mods/vscode/preview.svg",
+  "options": {
+    "language": {
+      "kind": "choice",
+      "label": "Language",
+      "description": "Hints, dialogs, messages and the status bar of the VSCode layout.",
+      "default": "en",
+      "choices": [
+        {
+          "value": "en",
+          "label": "English"
+        },
+        {
+          "value": "ru",
+          "label": "Русский"
+        }
+      ]
+    },
+    "space_marks": {
+      "kind": "choice",
+      "label": "Space marks",
+      "description": "How spaces are marked in the sidebar.",
+      "default": "color",
+      "choices": [
+        {
+          "value": "color",
+          "label": "Color"
+        },
+        {
+          "value": "letter",
+          "label": "Letter"
+        }
+      ]
+    },
+    "helpers": {
+      "kind": "choice",
+      "label": "Helpers",
+      "description": "How an agent's helpers start in the agents list. Your own folds are kept.",
+      "default": "show",
+      "choices": [
+        {
+          "value": "show",
+          "label": "Show"
+        },
+        {
+          "value": "folded",
+          "label": "Folded"
+        }
+      ]
+    }
+  },
+  "type": "column",
+  "titlebar": "none",
+  "traffic_lights": [
+    12,
+    13
+  ],
+  "background": "chrome",
+  "terminal_padding": [
+    6,
+    14
+  ],
+  "children": [
+    {
+      "id": "titlebar",
+      "type": "block",
+      "size": {
+        "px": 38
+      },
+      "window_drag": true,
+      "content": {
+        "mod": "vscode",
+        "props": {
+          "part": "titlebar"
+        }
+      }
+    },
+    {
+      "id": "body",
+      "type": "row",
+      "divider": {
+        "width": 1,
+        "color": "border",
+        "hover": "accent",
+        "active": "accent"
+      },
+      "border": {
+        "width": 0,
+        "color": "border"
+      },
+      "children": [
+        {
+          "id": "activity",
+          "type": "block",
+          "size": {
+            "px": 48
+          },
+          "min": 48,
+          "max": 48,
+          "content": {
+            "mod": "vscode",
+            "props": {
+              "part": "activity"
+            }
+          }
+        },
+        {
+          "id": "side",
+          "type": "stack",
+          "size": {
+            "px": 300
+          },
+          "min": 170,
+          "max": 800,
+          "active": "explorer",
+          "children": [
+            {
+              "id": "explorer",
+              "type": "block",
+              "content": {
+                "mod": "vscode",
+                "props": {
+                  "part": "explorer"
+                }
+              }
+            },
+            {
+              "id": "search",
+              "type": "block",
+              "content": {
+                "mod": "vscode",
+                "props": {
+                  "part": "search"
+                }
+              }
+            },
+            {
+              "id": "scm",
+              "type": "block",
+              "content": {
+                "mod": "vscode",
+                "props": {
+                  "part": "scm"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "center",
+          "type": "row",
+          "background": "background",
+          "children": [
+            {
+              "id": "main",
+              "type": "block",
+              "background": "border",
+              "content": {
+                "tab": "active",
+                "pane": {
+                  "header": {
+                    "content": {
+                      "mod": "sheet-pane"
+                    },
+                    "height": 32,
+                    "program_background": true
+                  },
+                  "background": "background",
+                  "border": {
+                    "width": 1,
+                    "color": "background"
+                  },
+                  "focus": {
+                    "width": 1,
+                    "color": "accent"
+                  },
+                  "focus_lone": false,
+                  "veil": 0.15000000596046448,
+                  "gap": 1,
+                  "lone": true
+                }
+              },
+              "size": {
+                "weight": 1
+              },
+              "min": 320
+            },
+            {
+              "id": "editor",
+              "type": "block",
+              "content": {
+                "mod": "vscode",
+                "props": {
+                  "part": "editor"
+                }
+              },
+              "size": {
+                "weight": 1
+              },
+              "min": 320,
+              "hidden": true
+            }
+          ],
+          "divider": {
+            "width": 1,
+            "color": "border",
+            "hover": "accent",
+            "active": "accent"
+          }
+        },
+        {
+          "id": "sidebar",
+          "type": "column",
+          "size": {
+            "px": 268
+          },
+          "min": 44,
+          "max": 480,
+          "resizable": false,
+          "children": [
+            {
+              "id": "sidebar-lists",
+              "type": "column",
+              "divider": {
+                "width": 1,
+                "color": "border",
+                "hover": "accent",
+                "active": "accent"
+              },
+              "children": [
+                {
+                  "id": "spaces",
+                  "type": "block",
+                  "size": {
+                    "px": 172
+                  },
+                  "min": 90,
+                  "content": {
+                    "mod": "sheet-side",
+                    "props": {
+                      "part": "spaces"
+                    }
+                  }
+                },
+                {
+                  "id": "agents",
+                  "type": "block",
+                  "size": {
+                    "weight": 1
+                  },
+                  "min": 90,
+                  "content": {
+                    "mod": "sheet-side",
+                    "props": {
+                      "part": "agents"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "sidebar-footer",
+              "type": "block",
+              "size": {
+                "px": 32
+              },
+              "content": {
+                "mod": "sheet-side",
+                "props": {
+                  "part": "foot"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "statusbar",
+      "type": "block",
+      "size": {
+        "px": 24
+      },
+      "content": {
+        "mod": "vscode",
+        "props": {
+          "part": "status"
+        }
+      }
+    }
+  ],
+  "link_handlers": [
+    "vscode"
+  ],
+  "toast": "vscode"
+}
