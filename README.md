@@ -182,6 +182,10 @@ Switch to another layout with Ctrl+Shift+L, then delete `~/.config/herdr-app/mod
 
 Herdr reloads a mod when its files change. Check your edits with `herdr-app check mods/vscode`.
 
+## License
+
+[MIT](LICENSE). The Lucide icons keep [their own license](licenses/Lucide.txt).
+
 ## Credits
 
 Most icons come from [Lucide](https://lucide.dev) ([license](licenses/Lucide.txt)). This is an independent project, not affiliated with Microsoft or Herdr. Visual Studio Code is a trademark of Microsoft.

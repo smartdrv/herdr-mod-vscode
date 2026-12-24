@@ -182,6 +182,10 @@ Claude Code сообщает лимиты за 5 часов и 7 дней тол
 
 Herdr перезагружает мод при изменении его файлов. Правки проверяйте командой `herdr-app check mods/vscode`.
 
+## Лицензия
+
+[MIT](LICENSE). У значков Lucide [своя лицензия](licenses/Lucide.txt).
+
 ## Благодарности
 
 Большая часть значков — из набора [Lucide](https://lucide.dev) ([лицензия](licenses/Lucide.txt)). Это независимый проект, он не связан с Microsoft и Herdr. Visual Studio Code — товарный знак Microsoft.
