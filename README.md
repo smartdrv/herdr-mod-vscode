@@ -2,7 +2,7 @@
 
 **English** · [Русский](README.ru.md)
 
-A layout and mod for the [Herdr](https://herdr.dev) desktop app that puts a VS Code–style workspace around your coding agents: files, search and Git on the left, the agent's terminal and a code editor in the middle, spaces and agents on the right, a status bar at the bottom.
+A layout and mod for the [Herdr](https://herdr.dev) desktop app that puts a VS Code–style workspace around your coding agents: files, search, Git and GitHub Actions on the left, the agent's terminal and a code editor in the middle, spaces and agents on the right, a status bar at the bottom.
 
 It only borrows the look and the habits of VS Code: it doesn't change VS Code and doesn't need it.
 
@@ -13,6 +13,7 @@ It only borrows the look and the habits of VS Code: it doesn't change VS Code an
 - **Terminal and editor side by side.** Watch the agent work and read or edit the same files next to it. If the agent changes a file you have unsaved edits in, saving never overwrites its work silently.
 - **Remarks to the agent.** Select lines in a file or a diff, write a remark, and `path:lines` with your text lands in the agent's input, not sent yet, so you can collect several.
 - **Source Control with a commit graph.** Stage, commit, amend, sync, branches, stashes, tags, diffs, and incoming and outgoing changes.
+- **GitHub Actions.** The repository's builds and other runs, live, down to the log of a failed step.
 - **What the agent is doing right now.** The status bar says whether the active terminal is writing code, running tests, building, reviewing or committing, and for how long.
 - **Who needs you.** A counter of waiting agents and a key that jumps to the next one, in any space.
 - **One search field.** A name finds files, `>` runs commands, `@` finds agents and tabs.
@@ -24,6 +25,7 @@ It only borrows the look and the habits of VS Code: it doesn't change VS Code an
 - The Herdr desktop app. Built and tested on version 0.1.21.
 - `git`.
 - [ripgrep](https://github.com/BurntSushi/ripgrep) is optional: without it, search uses `git grep`.
+- [GitHub CLI](https://cli.github.com) (`gh`), signed in with `gh auth login`, is optional: only the GitHub Actions view needs it.
 
 | System | State |
 |---|---|
@@ -107,6 +109,14 @@ Search and replace across the project with case, whole word and regex switches a
 - The commit graph with a branch filter. Click a commit to see its files, right-click it to check out, branch, tag or cherry-pick.
 - The **…** menu has the rest: pull with rebase, force push with lease, merge, rebase, stashes, tags, undo last commit.
 
+### GitHub Actions
+
+- The last 30 runs of all branches and tags, or of one workflow: click **All workflows** to choose.
+- A run unfolds into its jobs, a job into its steps, with their state and time. While something runs, the list updates by itself.
+- Click a step to open the job's log at that step; a failed step opens at its error. GitHub gives out a log only when the job has finished; until then the globe button opens it on the site.
+- The number on the icon is blue for runs in progress and red for workflows whose last run failed since you last looked.
+- The view only reads. To re-run or cancel, open the run on GitHub.
+
 ### Editor
 
 Tabs, breadcrumbs, syntax highlighting, folding, Markdown and SVG preview, a picture viewer, diffs and commits. A file without unsaved edits follows the agent's changes on disk; with unsaved edits you choose which version to keep. Each space keeps its own open files.
@@ -147,9 +157,10 @@ Claude Code reports its 5-hour and 7-day limits only to its [status line](https:
 
 ## What it runs and reads
 
-- It runs `git`, `rg`, `sh` and small system tools: `ps`, `gio trash`, `xdg-open`, `notify-send`; on Windows without WSL, PowerShell instead of them.
+- It runs `git`, `gh`, `rg`, `sh` and small system tools: `ps`, `gio trash`, `xdg-open`, `notify-send`; on Windows without WSL, PowerShell instead of them.
 - It reads your project's files and, for the stage and the limits, `~/.claude/sessions`, `~/.claude/projects` and `~/.cache/claude-limits.json`.
-- It makes no network requests of its own and sends nothing anywhere. Only Git goes online, and only when you fetch, pull, push or sync.
+- It makes no network requests of its own; two programs it runs go online. Git does when you fetch, pull, push or sync. `gh`, if you have it, asks GitHub about the open repository's runs: about once a minute, more often while a run is in progress or the view is open, and every 5 minutes while the window is inactive, the view is closed and nothing runs. It uses its own sign-in, and the mod never sees the token.
+- It sends nothing anywhere else.
 
 ## Limitations
 
@@ -161,9 +172,9 @@ Claude Code reports its 5-hour and 7-day limits only to its [status line](https:
 
 ## Windows
 
-**With WSL** (Settings → Machines → This computer → your distribution) terminals, Git and search run inside Linux, so `git` and, if you want it, `ripgrep` belong in the distribution. Run the installer on the Windows side: Herdr keeps its settings there.
+**With WSL** (Settings → Machines → This computer → your distribution) terminals, Git and search run inside Linux, so `git` and, if you want them, `ripgrep` and `gh` belong in the distribution. Run the installer on the Windows side: Herdr keeps its settings there.
 
-**Without WSL** you need [Git for Windows](https://git-scm.com/download/win). ripgrep: `winget install BurntSushi.ripgrep.MSVC`. An SSH key with a passphrase must be added to the OpenSSH agent, or pull and push fail after 3 minutes.
+**Without WSL** you need [Git for Windows](https://git-scm.com/download/win). ripgrep: `winget install BurntSushi.ripgrep.MSVC`. GitHub CLI: `winget install GitHub.cli`. An SSH key with a passphrase must be added to the OpenSSH agent, or pull and push fail after 3 minutes.
 
 If something doesn't work, please open an [issue](https://github.com/smartdrv/herdr-mod-vscode/issues) with the text of the error.
 

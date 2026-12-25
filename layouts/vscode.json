@@ -146,6 +146,16 @@
                   "part": "scm"
                 }
               }
+            },
+            {
+              "id": "ci",
+              "type": "block",
+              "content": {
+                "mod": "vscode",
+                "props": {
+                  "part": "ci"
+                }
+              }
             }
           ]
         },

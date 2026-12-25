@@ -1,6 +1,6 @@
 // The editor area: VSCode's tabs (italic preview tabs, a dot for unsaved), breadcrumbs, a code
 // editor that saves with Ctrl+S without overwriting what an agent wrote meanwhile, Markdown
-// preview, and read-only diff and commit views.
+// preview, and read-only diff, commit and GitHub Actions log views.
 import { div, image } from "gpui-kit";
 import { v_flex, h_flex, Editor, EditorState, TextView, InputState, Input, Scrollbar, v_virtual_list, ScrollHandle, VirtualListScrollHandle } from "gpui-base";
 import { theme, settings, readTextFile, writeTextFile, focused, exec, checking, run, appHome, notify, agents, spaces } from "herdr";
@@ -12,6 +12,7 @@ import {
   either, powershell, psQuote, winPath } from "./common.js";
 import { openMenu, perform, openDiff } from "./actions.js";
 import { fileLines, diffLines, lineSpan } from "./remark.js";
+import { jobLog } from "./ci.js";
 
 // Open documents by tab id. The status bar reads the active one's language and line endings.
 export const docs = new Map();
@@ -190,6 +191,7 @@ export class EditorPart {
         if (tab.kind === "file") await this.loadFile(doc);
         else if (tab.kind === "diff") await this.loadDiff(doc);
         else if (tab.kind === "commit") await this.loadCommit(doc);
+        else if (tab.kind === "log") await this.loadLog(doc, cx);
       } catch (e) {
         doc.error = tr("Couldn't open: {0}", clip(String(e?.message ?? e), 200));
       } finally {
@@ -218,19 +220,27 @@ export class EditorPart {
     this.makeState(doc, text);
   }
 
+  // A log of a GitHub Actions job: plain text to read, select and copy.
+  async loadLog(doc, cx) {
+    const log = await jobLog(doc.tab, cx);
+    Object.assign(doc, { steps: log.at, trouble: log.error });
+    this.makeState(doc, log.text);
+  }
+
   makeState(doc, text) {
-    const lang = language(baseName(doc.tab.path));
+    const log = doc.tab.kind === "log";
+    const lang = language(log ? "log.txt" : baseName(doc.tab.path));
     const indent = detectIndent(text);
-    const big = text.length > 700000;
+    const big = text.length > 700000, readonly = log || Boolean(doc.tab.on) || big;
     const s = settings();
     const state = EditorState.new({
-      language: lang.id, value: text, readonly: Boolean(doc.tab.on) || big,
+      language: lang.id, value: text, readonly,
       font_family: s.font_family, font_size: s.font_size,
       soft_wrap: lang.id === "markdown", tab_size: indent.size, hard_tabs: indent.tabs, syntax: syntaxColors(),
     });
     Object.assign(doc, {
       state, disk: text, base: state.value(), lang, indent, eol: text.includes("\r\n") ? "CRLF" : "LF",
-      wrap: lang.id === "markdown", readonly: Boolean(doc.tab.on) || big, big, preview: false, dirty: false,
+      wrap: lang.id === "markdown", readonly, big, preview: false, dirty: false,
     });
     state.on("change", (_e, cx) => this.changed(doc, cx));
   }
@@ -280,7 +290,7 @@ export class EditorPart {
   }
 
   async save(doc, cx, overwrite = false) {
-    if (!doc?.state || doc.saving) return;
+    if (!doc?.state || doc.saving || doc.tab.kind === "log") return;
     if (doc.readonly) { doc.conflict = { kind: "readonly" }; cx.notify(); return; }
     doc.saving = true;
     cx.notify();
@@ -430,7 +440,7 @@ export class EditorPart {
 
   openRemark(cx) {
     const tab = activeTab(this.space), doc = tab && docs.get(tab.id);
-    if (!doc || doc.loading || doc.error || (tab.kind === "file" && !doc.state)) return;
+    if (!doc || doc.loading || doc.error || tab.kind === "log" || (tab.kind === "file" && !doc.state)) return;
     if (doc.dirty) { notify({ title: tr("Save the file first (Ctrl+S)"), body: tr("The agent reads it from disk, so the line numbers may not match."), level: "warning", timeout: 5000 }); return; }
     const at = this.remarkPlace(tab, doc);
     if (!at) { notify({ title: tr("Select lines"), body: tr("Click a changed line or drag over several."), timeout: 4000 }); return; }
@@ -557,6 +567,7 @@ export class EditorPart {
     const status = tab.kind === "file" ? this.decoFor(tab.path) : null;
     const lead = tab.kind === "file" ? fileIcon(name, 16)
       : tab.kind === "diff" ? icon("git-compare", 14).text_color(gitColor(tab.letter ?? "M"))
+      : tab.kind === "log" ? icon("github-actions", 15).text_color(BLUE)
       : icon("commit", 15).text_color(BLUE);
     return h_flex().id(`ed-tab-${i}`).relative().h(35).pl(10).pr(5).gap(6).items_center().flex_none().cursor_pointer()
       .bg(active ? t.background : t.chrome).border_r(1).border_color(t.border)
@@ -588,6 +599,9 @@ export class EditorPart {
 
   crumbs(t, tab) {
     const root = tab.root ?? "";
+    if (tab.kind === "log") return h_flex().id("ed-crumbs").h(22).flex_none().px(16).gap(3).items_center().text_size(12.5).overflow_x_hidden().bg(t.background)
+      .child(icon("github-actions", 14).text_color(BLUE)).child(div().flex_none().text_color(t.muted).child(tab.about))
+      .child(icon("chevron-right", 12).text_color(t.dim)).child(div().flex_none().child(tab.title));
     const rel = tab.kind === "commit" ? "" : relPath(root, tab.path);
     const parts = rel && rel !== tab.path ? rel.split("/") : [tab.path];
     const sep = () => icon("chevron-right", 12).text_color(t.dim);
@@ -612,7 +626,8 @@ export class EditorPart {
       out.push(iconButton(t, "ed-preview", doc.preview ? "code" : "preview", doc.preview ? tr("Show Source (Ctrl+Shift+V)") : tr("Preview Markdown (Ctrl+Shift+V)"), (_e, cx) => this.command("preview", tab.id, cx), { active: doc.preview }));
     if (tab?.kind === "file" && isSvg(doc))
       out.push(iconButton(t, "ed-preview", doc.preview ? "code" : "preview", doc.preview ? tr("Show Source (Ctrl+Shift+V)") : tr("Preview SVG (Ctrl+Shift+V)"), (_e, cx) => this.command("preview", tab.id, cx), { active: doc.preview }));
-    if (tab?.kind === "file" && doc?.state)
+    if (tab?.kind === "log") out.push(iconButton(t, "ed-web", "globe", tr("Open on GitHub"), (_e, cx) => cx.open_url(tab.url)));
+    if (doc?.state)
       out.push(iconButton(t, "ed-wrap", "wrap", doc.wrap ? tr("Word Wrap: on (Alt+Z)") : tr("Word Wrap: off (Alt+Z)"), (_e, cx) => this.command("wrap", tab.id, cx), { active: doc.wrap }));
     if (tab?.kind === "file" && this.decoFor(tab.path) && this.decoFor(tab.path) !== "D") {
       const r = repoOf(this.ws), rel = relPath(r.root, tab.path);
@@ -625,7 +640,7 @@ export class EditorPart {
         ? iconButton(t, "ed-unstage", "minus", "Unstage", () => perform("git.unstage", { ...a, paths: [tab.rel] }))
         : iconButton(t, "ed-stage", "plus", "Stage", () => perform("git.stage", { ...a, paths: [tab.rel] })));
     }
-    if (tab && (tab.kind !== "file" || doc?.state))
+    if (tab && tab.kind !== "log" && (tab.kind !== "file" || doc?.state))
       out.push(iconButton(t, "ed-remark-open", "comment", tab.kind === "file" ? tr("Remark to the agent on the selected lines (Ctrl+Shift+M)") : tr("Remark to the agent: click a line or drag over several (Ctrl+Shift+M)"), (_e, cx) => this.openRemark(cx), { active: this.remark?.id === tab.id }));
     if (!center().terminal) out.push(iconButton(t, "ed-terminal", "terminal", tr("Show Terminal (Ctrl+`)"), () => hideEditor()));
     out.push(iconButton(t, "ed-more", "ellipsis", tr("More…"), () => tab && openMenu("editor-tab", { id: tab.id, kind: tab.kind, path: tab.path, root: tab.root, on: tab.on, space: this.space, rel: tab.rel, staged: tab.staged, untracked: tab.untracked })));
@@ -773,13 +788,17 @@ export class EditorPart {
 
     if (doc?.state && tab.reveal && tab.reveal.n !== doc.revealed) {
       doc.revealed = tab.reveal.n;
-      const reveal = tab.reveal;
-      cx.timer.after(1, () => {
+      // A log opens at the chosen step, else where its error is.
+      const log = tab.kind === "log", reveal = log ? { line: doc.steps.get(tab.reveal.step) ?? doc.trouble ?? 1 } : tab.reveal;
+      const go = (line) => {
         if (!doc.state) return;
-        const off = offsetOf(doc.state.value(), reveal.line, reveal.col);
+        const off = offsetOf(doc.state.value(), line, reveal.col);
         try { doc.state.set_selected_range({ start: off, end: off + (reveal.len ?? 0) }); } catch {}
         doc.state.focus();
-      });
+      };
+      // The editor scrolls no further than it must, so the lines that follow a log's place come into view first.
+      if (log) cx.timer.after(1, () => go(reveal.line + 12));
+      cx.timer.after(log ? 80 : 1, () => go(reveal.line));
     }
     if (tab && this.activeSeen !== tab.id) {
       this.activeSeen = tab.id;
@@ -806,7 +825,7 @@ export class EditorPart {
     else if (tab.kind === "file" && doc.preview)
       body = v_flex().id("ed-md").flex_1().min_h(0).overflow_y_scrollbar().px(40).py(24)
         .child(div().max_w(900).child(TextView.markdown(`ed-md-${tab.id}`, doc.state.value()).selectable(true).text_size(Math.max(13, size * 0.85))));
-    else if (tab.kind === "file")
+    else if (tab.kind === "file" || tab.kind === "log")
       body = Editor.new(doc.state).font_family(s.font_family ?? "JetBrains Mono").text_size(size).flex_1().min_h(0);
     else body = v_flex().flex_1().min_h(0).when(tab.kind === "commit", (el) => el.child(this.commitHeader(t, doc))).child(this.diffView(t, doc, Math.max(12, size * 0.8)));
 

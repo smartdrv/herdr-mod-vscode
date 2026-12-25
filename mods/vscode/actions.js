@@ -8,6 +8,7 @@ import {
 } from "./common.js";
 import { remarkText } from "./remark.js";
 import { closable } from "./tabs.js";
+import { setWorkflow } from "./ci.js";
 
 // The commit box's text lives in the SCM view; actions read it and can clear or refill it.
 export const scmBox = { message: "", clear: false, restore: null };
@@ -447,6 +448,7 @@ export const ACTIONS = {
   "git.fetchAll": (cx, a) => gitOp(repo(a), "Fetch All", ["fetch", "--all", "--prune"], { timeout: 180000 }),
   // VSCode's Fetch From All Remotes; unlike fetchAll above it removes no remote branches.
   "git.fetchAllRemotes": (cx, a) => gitOp(repo(a), "Fetch From All Remotes", ["fetch", "--all"], { timeout: 180000 }),
+  "ci.workflow": async (cx, a) => setWorkflow(a.root, a.on, a.workflow),
   "graph.view": async (cx, a) => setGraphPrefs({ view: a.view }),
   "graph.filter": async (cx, a) => {
     const r = repo(a);

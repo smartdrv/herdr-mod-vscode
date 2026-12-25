@@ -11,6 +11,7 @@
     { "title": "VSCode: Explorer", "command": "vscode.explorer", "words": "files explorer проводник файлы" },
     { "title": "VSCode: Search", "command": "vscode.search", "words": "find search поиск" },
     { "title": "VSCode: Source Control", "command": "vscode.scm", "words": "git changes source control коммит" },
+    { "title": "VSCode: GitHub Actions", "command": "vscode.ci", "words": "github actions ci builds workflow runs сборки образы контейнеры" },
     { "title": "VSCode: Terminal ⇄ Editor", "command": "vscode.terminal", "words": "toggle terminal editor терминал редактор" },
     { "title": "VSCode: Terminal and Editor Side by Side", "command": "vscode.beside", "words": "split beside рядом терминал редактор" },
     { "title": "VSCode: Remark to Agent…", "command": "vscode.remark", "words": "comment review замечание комментарий агенту строки" },

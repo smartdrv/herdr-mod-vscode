@@ -6,11 +6,13 @@ import { theme, run, nextCommand, checking, notify } from "herdr";
 import { tr } from "./i18n.js";
 import { icon, attach, workspace, repoOf, sideState, toggleSide, showSide, showEditor, hideEditor, toggleEditor, toggleBeside, beside, center, spaceEditors, poke, bus, badge, openFile, joinPath, normPath, isAbsPath, onWindows, BLUE } from "./common.js";
 import { perform } from "./actions.js";
+import { ciBadge, driveCi } from "./ci.js";
 
 const VIEWS = [
   { id: "explorer", icon: "files", label: "Explorer" },
   { id: "search", icon: "search", label: "Search" },
   { id: "scm", icon: "git-branch", label: "Source Control (Git)" },
+  { id: "ci", icon: "github-actions", label: "GitHub Actions" },
 ];
 
 const COMMANDS = {
@@ -36,9 +38,9 @@ export class Activity {
     const value = rest.join(":");
     if (c === "open" && value && ws) { const p = normPath(value); openFile(ws, isAbsPath(p) ? p : joinPath(ws.root ?? "", onWindows(ws.on) ? p.replace(/\\/g, "/") : p), { preview: false }); return; }
     const a = { root: ws?.root ?? null, on: ws?.on ?? null, space: ws?.space ?? null, mode: "smart" };
-    if (c === "explorer" || c === "search" || c === "scm") {
+    if (VIEWS.some((v) => v.id === c)) {
       showSide(c);
-      if (c !== "explorer") poke(`${c}-focus`);
+      if (c === "search" || c === "scm") poke(`${c}-focus`);
     } else if (c === "terminal") toggleEditor();
     else if (c === "beside") toggleBeside();
     else if (c === "attention") perform("agent.next", a);
@@ -52,7 +54,8 @@ export class Activity {
   }
 
   // Side by side, the editor's half shows only in spaces that have files open.
-  tick() {
+  tick(cx) {
+    driveCi(cx, repoOf(this.ws));
     const space = this.ws?.space;
     if (!space || space === this.space) return;
     const moved = this.space !== undefined;
@@ -65,16 +68,17 @@ export class Activity {
     this.seen = bus.v;
     this.ws = workspace(cx);
     const t = theme(), side = sideState();
-    const changes = repoOf(this.ws)?.status?.files.length ?? 0;
+    const changes = repoOf(this.ws)?.status?.files.length ?? 0, runs = ciBadge(repoOf(this.ws));
     const item = (v) => {
-      const on = !side.hidden && side.view === v.id;
+      const on = !side.hidden && side.view === v.id, tip = tr(v.label) + (v.id === "ci" && runs ? `\n${runs.tip}` : "");
       return div().id(`act-${v.id}`).relative().h(48).w_full().flex_none().flex().items_center().justify_center().cursor_pointer()
         .text_color(on ? t.foreground : t.dim).hover((s) => s.text_color(t.foreground))
-        .tooltip(tr(v.label)).accessibility_label(tr(v.label))
+        .tooltip(tip).accessibility_label(tip)
         .on_click(() => toggleSide(v.id))
         .when(on, (el) => el.child(div().absolute().left(0).top(0).bottom(0).w(2).bg(BLUE)))
         .child(icon(v.icon, 24))
-        .when(v.id === "scm" && changes > 0, (el) => el.child(div().absolute().top(25).left(24).child(badge(t, changes > 999 ? "1k+" : changes))));
+        .when(v.id === "scm" && changes > 0, (el) => el.child(div().absolute().top(25).left(24).child(badge(t, changes > 999 ? "1k+" : changes))))
+        .when(v.id === "ci" && Boolean(runs), (el) => el.child(div().absolute().top(25).left(24).child(badge(t, runs.text, runs.color))));
     };
     return v_flex().id("vsc-activity").size_full().bg(t.chrome)
       .children(VIEWS.map(item))

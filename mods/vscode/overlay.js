@@ -6,6 +6,7 @@ import { props, closeOverlay, theme, checking, exec, run, spaces, panes, agents 
 import { tr } from "./i18n.js";
 import { icon, repoAt, gitRun, baseName, dirName, joinPath, fileIcon, gitColor, tabLabel, leadPane, agentName, BLUE } from "./common.js";
 import { menuItems, perform } from "./actions.js";
+import { workflowsOf } from "./ci.js";
 
 const close = () => { const id = props()?.overlay; if (id) closeOverlay(id); };
 
@@ -128,6 +129,10 @@ async function load(source, p) {
   if (source === "tags") {
     const res = await gitRun(r, ["tag", "--sort=-creatordate"], 10000);
     return lines(res).map((name) => ({ label: name, icon: "tag", args: { ref: name } }));
+  }
+  if (source === "workflows") {
+    return [{ label: tr("All workflows"), icon: "github-actions", args: { workflow: null } },
+      ...workflowsOf(r).map((w) => ({ label: w.name, note: w.state === "active" ? "" : tr("disabled"), icon: "github-actions", args: { workflow: w.id } }))];
   }
   if (source === "agents") {
     return agents().map((x) => ({ status: x.status, label: agentName(x), desc: x.space_name, note: tr(STATUS[x.status] ?? ""), icon: "terminal", args: { terminal: x.address } })).sort(byUrgency);
